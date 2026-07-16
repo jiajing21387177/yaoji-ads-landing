@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="耀極廣告 — AI 廣告自動化系統 × 蝦皮官方 API 串接">
+<title>耀極廣告 · YAO JI ADS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* pages root reset — no app shell */
+  html,body{margin:0;padding:0;background:#fff}
+  body{font-family:"Noto Sans TC",system-ui,sans-serif}
+</style>
+</head>
+<body>
+<style>
+/* 耀極廣告 landing — HTML/CSS 對齊頁面切片（非切圖拼接） */
+.shell.chromeless{display:block}
+.shell.chromeless .wrap{max-width:none;width:100%;padding:0;margin:0}
+
+.lp{
+  /* 主色取自頁面切片按鈕：rgb(232,88,32) */
+  --o:#E85820;--o2:#D14E1A;--o-soft:#FFF0E8;--o-mid:#FFD4BC;
+  --ink:#2C2C2C;--ink2:#4A4A4A;--soft:#6B6B6B;--muted:#9A958C;
+  --btn-text:#484848;--btn-border:#E2DDD6;
+  --line:#EDE8E1;--card:#fff;--cream:#FFF6EE;--cream2:#FFF9F4;
+  --gray:#F3F2F0;--gray2:#F7F6F4;--foot:#4A4A4A;
+  --r:16px;--shadow:0 10px 28px -12px rgba(60,40,20,.18);
+  --sans:"Noto Sans TC",system-ui,-apple-system,sans-serif;
+  color:var(--ink);font-family:var(--sans);background:#fff;
+  /* overflow-x:hidden 會讓 sticky header 失效；改 clip 並用 fixed nav */
+  overflow-x:clip;font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  padding-top:62px} /* 預留 fixed header 高度 */
+.lp *,.lp *::before,.lp *::after{box-sizing:border-box}
+.lp a{color:inherit;text-decoration:none}
+.lp img{max-width:100%;height:auto;display:block}
+.lp-inner{width:min(1080px,calc(100% - 2.75rem));margin:0 auto}
+.lp-inner-w{width:min(1120px,calc(100% - 2rem));margin:0 auto}
+
+/* decor helpers */
+.lp-deco{position:relative;overflow:hidden}
+.lp-deco::before,.lp-deco::after{content:"";position:absolute;pointer-events:none;border-radius:50%}
+.lp-dots{position:absolute;width:72px;height:72px;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(circle,var(--o-mid) 2.2px,transparent 2.4px);
+  background-size:14px 14px}
+
+/* ========== NAV（抬頭）— 固定置頂 ========== */
+.lp-nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.97);
+  border-bottom:1px solid rgba(0,0,0,.04);backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px)}
+.lp-nav-in{width:min(1080px,calc(100% - 2rem));margin:0 auto;height:62px;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.lp-brand{display:flex;align-items:center}
+.lp-brand img{height:38px;width:auto}
+.lp-nav-links{display:flex;align-items:center;gap:2.6rem;font-size:.95rem;color:#6E6E6E;font-weight:500}
+.lp-nav-links a{transition:color .15s}
+.lp-nav-links a:hover{color:var(--o)}
+.lp-nav-toggle{display:none;border:0;background:0;padding:.4rem;cursor:pointer}
+.lp-nav-toggle span{display:block;width:20px;height:2px;background:var(--ink);margin:4px 0;border-radius:2px}
+
+/* ========== BUTTONS（對齊切片：#E85820 實心 / 白底深灰字） ========== */
+.lp-btns{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.lp-btn{display:inline-flex;align-items:center;justify-content:center;
+  min-width:138px;padding:.72rem 1.55rem;border-radius:999px;font-weight:700;font-size:.94rem;
+  border:1.5px solid transparent;transition:filter .15s,background .15s,border-color .15s,color .15s;line-height:1.2}
+.lp-btn:hover{filter:brightness(1.04)}
+/* 必須用 a.lp-btn-*：.lp a{color:inherit} 會蓋掉單類名 color */
+.lp a.lp-btn-o,.lp .lp-btn-o{background:#E85820;color:#fff !important;border-color:#E85820;box-shadow:none}
+.lp a.lp-btn-o:hover,.lp .lp-btn-o:hover{background:#F06228;border-color:#F06228;color:#fff !important;filter:none}
+.lp a.lp-btn-w,.lp .lp-btn-w{background:#fff;color:var(--btn-text) !important;border-color:var(--btn-border);box-shadow:none}
+.lp a.lp-btn-w:hover,.lp .lp-btn-w:hover{border-color:#CFC8BE;color:#2C2C2C !important;filter:none}
+
+/* ========== HERO（切片1） ========== */
+.lp-hero{padding:3.4rem 0 3.8rem;background:
+  radial-gradient(ellipse 48% 70% at -5% 90%,rgba(255,190,140,.45),transparent 58%),
+  radial-gradient(ellipse 42% 55% at 105% 10%,rgba(255,210,170,.4),transparent 52%),
+  linear-gradient(168deg,#FFF3E9 0%,#FFF8F2 42%,#FFFFFF 100%)}
+.lp-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2.6rem;align-items:center}
+.lp-kicker{color:var(--o);font-weight:700;font-size:.93rem;margin:0 0 .65rem;letter-spacing:.01em}
+.lp-hero h1{margin:0 0 .95rem;font-weight:900;font-size:clamp(1.8rem,3.3vw,2.5rem);
+  line-height:1.3;color:var(--ink);letter-spacing:-.015em}
+.lp-hero-copy{margin:0 0 1.55rem;max-width:26.5rem;color:var(--soft);font-size:.97rem;line-height:1.85}
+.lp-hero-visual{position:relative}
+.lp-hero-visual::before{content:"";position:absolute;right:-6%;bottom:-8%;width:42%;height:48%;
+  background:radial-gradient(circle at 50% 50%,rgba(232,88,32,.08),transparent 70%);z-index:0;pointer-events:none}
+/* Hero 右側為靜態示意圖（非 carousel） */
+.lp-hero-shot{position:relative;z-index:1;border-radius:14px;overflow:hidden;background:#fff;
+  box-shadow:0 18px 44px -14px rgba(60,40,20,.28),0 0 0 2.5px #fff,0 0 0 4px rgba(232,88,32,.65)}
+.lp-hero-shot img{width:100%;aspect-ratio:16/9.15;object-fit:cover;background:#faf7f3;display:block}
+.lp-hero-note{margin:.55rem 0 0;font-size:.7rem;color:var(--muted);text-align:right}
+/* 案例區仍用 carousel */
+.lp-carousel{position:relative;z-index:1;border-radius:14px;overflow:hidden;background:#fff;
+  box-shadow:0 18px 44px -14px rgba(60,40,20,.28),0 0 0 1px rgba(0,0,0,.04)}
+.lp-carousel-track{display:flex;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.lp-carousel-track>img{width:100%;flex:0 0 100%;aspect-ratio:16/9.15;object-fit:cover;background:#faf7f3}
+.lp-carousel-dots{display:flex;justify-content:center;gap:.38rem;margin-top:.8rem;position:relative;z-index:1}
+.lp-carousel-dots button{width:7px;height:7px;border-radius:50%;border:0;background:#D8D1C6;cursor:pointer;padding:0}
+.lp-carousel-dots button.on{background:var(--o);width:16px;border-radius:999px}
+
+/* ========== SECTION HEADS ========== */
+.lp-sec{padding:4rem 0 3.8rem}
+.lp-head{text-align:center;margin:0 auto 2rem;max-width:40rem}
+.lp-head .tag{display:block;color:var(--o);font-weight:700;font-size:.9rem;margin:0 0 .55rem}
+.lp-head h2{margin:0 0 .55rem;font-weight:900;font-size:clamp(1.45rem,2.5vw,1.95rem);
+  line-height:1.35;color:var(--ink);letter-spacing:-.01em}
+.lp-head p{margin:0;color:var(--soft);font-size:.93rem;line-height:1.75}
+
+/* ========== FEATURES（切片2） ========== */
+.lp-feat-sec{background:
+  radial-gradient(circle at 6% 72%,rgba(255,200,160,.22) 0 80px,transparent 82px),
+  radial-gradient(circle at 94% 18%,rgba(255,210,175,.18) 0 60px,transparent 62px),
+  linear-gradient(180deg,#F6F5F3 0%,#F3F2F0 100%);
+  position:relative}
+.lp-feat-sec .lp-dots{top:18%;left:4%}
+.lp-feats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem}
+.lp-feat{background:#fff;border-radius:18px;padding:1.55rem 1.15rem 1.4rem;text-align:center;
+  box-shadow:0 8px 24px -14px rgba(40,30,20,.2),0 0 0 1px rgba(0,0,0,.03);
+  transition:transform .15s,box-shadow .15s}
+.lp-feat:hover{transform:translateY(-2px);box-shadow:0 14px 32px -14px rgba(40,30,20,.28)}
+.lp-feat-ico{width:104px;height:104px;margin:0 auto .95rem;display:grid;place-items:center}
+.lp-feat-ico img{width:96px;height:96px;object-fit:contain}
+.lp-feat h3{margin:0 0 .4rem;font-size:1.02rem;font-weight:800;color:var(--ink)}
+.lp-feat p{margin:0;font-size:.84rem;color:var(--soft);line-height:1.65}
+
+/* ========== FLOW（切片3）— icon / 標題 / 說明放大 ========== */
+.lp-flow-sec{background:
+  radial-gradient(ellipse 40% 55% at 0% 30%,rgba(255,200,160,.28),transparent 60%),
+  radial-gradient(ellipse 35% 50% at 100% 80%,rgba(255,210,175,.2),transparent 55%),
+  linear-gradient(180deg,#FFF8F2 0%,#FFF6EE 100%)}
+.lp-flow{display:flex;align-items:flex-start;justify-content:center;flex-wrap:nowrap;gap:0;
+  width:min(1100px,100%);margin:0 auto}
+.lp-flow-step{display:flex;flex-direction:column;align-items:center;text-align:center;
+  width:140px;flex:1 1 0;max-width:160px;gap:.65rem}
+.lp-flow-ico{width:100px;height:100px;border-radius:50%;background:#fff;
+  box-shadow:0 8px 22px -8px rgba(60,40,20,.22),0 0 0 1px rgba(0,0,0,.03);
+  display:grid;place-items:center;overflow:hidden}
+.lp-flow-ico img{width:82px;height:82px;object-fit:contain}
+.lp-flow-step strong{font-size:1.12rem;font-weight:800;color:var(--o);letter-spacing:.01em}
+.lp-flow-step span{font-size:.9rem;color:var(--soft);line-height:1.5;max-width:7.5rem}
+.lp-flow-arr{flex:0 0 22px;width:22px;align-self:center;margin-top:-3.2rem;
+  color:#C9C0B4;font-size:1.55rem;font-weight:300;text-align:center;user-select:none}
+
+/* ========== COMPARE（切片4） ========== */
+.lp-cmp-sec{background:
+  radial-gradient(circle at 8% 20%,rgba(200,210,220,.15) 0 2px,transparent 3px),
+  linear-gradient(180deg,#FAF8F5 0%,#FFF 55%);
+  background-size:28px 28px,auto;position:relative}
+.lp-cmp-sec::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background-image:
+    linear-gradient(30deg,transparent 48%,rgba(180,190,200,.12) 49%,rgba(180,190,200,.12) 51%,transparent 52%),
+    linear-gradient(-30deg,transparent 48%,rgba(180,190,200,.1) 49%,rgba(180,190,200,.1) 51%,transparent 52%);
+  background-size:42px 72px}
+.lp-table-wrap{position:relative;max-width:900px;margin:0 auto;overflow-x:auto;
+  border-radius:14px;padding:14px 10px 22px} /* 留空間給浮起高亮欄 */
+.lp-table{width:100%;border-collapse:separate;border-spacing:0;min-width:720px;font-size:.9rem;
+  table-layout:fixed}
+.lp-table col.c-item{width:18%}
+.lp-table col.c-plain{width:24%}
+.lp-table col.c-hl{width:34%} /* 耀極廣告欄明顯更寬 */
+.lp-table th,.lp-table td{padding:.72rem .85rem;text-align:center;vertical-align:middle}
+.lp-table thead th{background:#5A5752;color:#fff;font-weight:700;font-size:.88rem}
+.lp-table thead th:first-child{border-radius:12px 0 0 0;text-align:left;background:#5A5752}
+.lp-table thead th:last-child{border-radius:0 12px 0 0}
+/*
+ * 高亮欄做成「一整塊」浮起卡片：
+ * - 不要對 thead / tbody 各設不同 translate（會出現縫）
+ * - 整欄共用同一 scale + 同一向上位移
+ */
+.lp-table thead th.hl,
+.lp-table tbody td.hl{
+  position:relative;z-index:3;
+  transform:scale(1.06) translateY(-6px);
+  transform-origin:center center;
+  border-left:1px solid rgba(232,88,32,.12);
+  border-right:1px solid rgba(232,88,32,.12);
+}
+.lp-table thead th.hl{
+  background:#E85820;color:#fff;
+  font-size:1.12rem;font-weight:800;letter-spacing:.02em;
+  padding:1.2rem 1.15rem 1rem;
+  border-radius:18px 18px 0 0;
+  border-top:1px solid rgba(232,88,32,.12);
+  border-bottom:none;
+  box-shadow:0 -8px 22px rgba(232,88,32,.22),-8px 0 18px -12px rgba(232,88,32,.2),8px 0 18px -12px rgba(232,88,32,.2);
+}
+.lp-table tbody td{background:#fff;border-bottom:1px solid #F0EBE4;color:var(--soft)}
+.lp-table tbody td:first-child{text-align:left;font-weight:600;color:var(--soft);background:#FAF8F5;
+  border-right:1px solid #F0EBE4}
+.lp-table tbody tr:nth-child(even) td:not(.hl):not(:first-child){background:#FBF9F6}
+.lp-table tbody tr:nth-child(even) td:first-child{background:#F5F2ED}
+.lp-table tbody td.hl{
+  background:#FFF4EC;color:#E85820;font-weight:700;font-size:1.02rem;
+  padding:.95rem 1.15rem;
+  border-bottom:1px solid rgba(232,88,32,.1);
+  /* 側向陰影銜接，不要在格子之間斷開視覺 */
+  box-shadow:-8px 0 18px -12px rgba(232,88,32,.18),8px 0 18px -12px rgba(232,88,32,.18);
+}
+.lp-table tbody tr:last-child td{border-bottom:0}
+.lp-table tbody tr:last-child td:first-child{border-radius:0 0 0 12px}
+.lp-table tbody tr:last-child td:last-child{border-radius:0 0 12px 0}
+.lp-table tbody tr:last-child td.hl{
+  border-radius:0 0 18px 18px;
+  border-bottom:1px solid rgba(232,88,32,.12);
+  padding-bottom:1.3rem;
+  box-shadow:0 14px 28px -8px rgba(232,88,32,.3),-8px 0 18px -12px rgba(232,88,32,.18),8px 0 18px -12px rgba(232,88,32,.18);
+}
+.lp-table .sub{display:block;font-size:.86rem;font-weight:600;line-height:1.4;margin-top:.15rem}
+
+/* ========== CASES（切片5） ========== */
+.lp-cases{background:
+  radial-gradient(ellipse 45% 70% at 0% 50%,rgba(255,200,155,.35),transparent 58%),
+  radial-gradient(ellipse 40% 55% at 100% 85%,rgba(255,215,180,.22),transparent 55%),
+  linear-gradient(180deg,#FFF5EC 0%,#FFF8F2 100%)}
+.lp-case-stage{max-width:940px;margin:0 auto}
+.lp-case-stage .lp-carousel{border-radius:18px;box-shadow:0 14px 36px -14px rgba(60,40,20,.22),0 0 0 1px rgba(0,0,0,.04)}
+.lp-case-stage .lp-carousel-track>img{aspect-ratio:1191/419;object-fit:contain;background:#fff}
+
+/* ========== REVIEWS（切片6） ========== */
+.lp-reviews{background:
+  radial-gradient(ellipse 42% 75% at -2% 100%,rgba(255,210,175,.4),transparent 55%),
+  linear-gradient(180deg,#F2F1EF 0%,#F6F5F3 100%);
+  position:relative;overflow:hidden}
+.lp-reviews .chevrons{position:absolute;right:3.5%;bottom:10%;display:flex;gap:.15rem;
+  font-size:2.6rem;color:rgba(241,90,36,.14);font-weight:300;letter-spacing:-.2em;pointer-events:none;user-select:none}
+.lp-marquee{overflow:hidden;margin-top:.25rem;
+  mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.lp-marquee-track{display:flex;gap:1rem;width:max-content;animation:lp-mq 48s linear infinite}
+.lp-marquee:hover .lp-marquee-track{animation-play-state:paused}
+.lp-marquee-track img{width:268px;flex:none;border-radius:14px;background:#fff;
+  box-shadow:0 8px 22px -12px rgba(0,0,0,.2)}
+@keyframes lp-mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ========== WHY（切片7） ========== */
+.lp-why-sec{background:
+  radial-gradient(ellipse 40% 55% at 0% 20%,rgba(255,200,160,.25),transparent 58%),
+  linear-gradient(180deg,#FFF8F2 0%,#FFF6EE 100%)}
+.lp-why{display:grid;grid-template-columns:1fr 1.2fr;gap:2.75rem;align-items:center}
+.lp-why h2{margin:0 0 1.6rem;font-weight:900;font-size:clamp(1.35rem,2.3vw,1.75rem);
+  line-height:1.4;color:var(--ink);text-align:left}
+.lp-why-list{display:flex;flex-direction:column;gap:1.35rem}
+.lp-why-item{display:flex;gap:.95rem;align-items:flex-start}
+.lp-why-ico{width:52px;height:52px;flex:none;display:grid;place-items:center}
+.lp-why-ico img,.lp-why-ico svg{width:48px;height:48px;object-fit:contain}
+.lp-why-item h3{margin:0 0 .2rem;font-size:1.02rem;font-weight:800;color:var(--ink)}
+.lp-why-item p{margin:0;color:var(--soft);font-size:.9rem;line-height:1.65}
+.lp-why-visual{border-radius:16px;overflow:hidden;
+  box-shadow:0 18px 44px -16px rgba(40,30,20,.35)}
+.lp-why-visual img{width:100%;display:block}
+
+/* ========== CTA（切片8） ========== */
+.lp-cta{text-align:center;padding:3.7rem 1.25rem 3.5rem;color:var(--ink);
+  background:linear-gradient(180deg,#F7B07A 0%,#F19A58 40%,#ED8A46 75%,#E87C3C 100%)}
+.lp-cta h2{margin:0 0 .6rem;font-weight:900;font-size:clamp(1.3rem,2.3vw,1.72rem);line-height:1.45}
+.lp-cta p{margin:0 auto 1.55rem;max-width:36rem;color:#3A3A3A;font-size:.93rem;line-height:1.75;opacity:.9}
+.lp-cta .lp-btns{justify-content:center}
+/* CTA 區：主鈕仍為切片橙；次鈕白底、無邊框陰影偏軟 */
+.lp-cta a.lp-btn-o,.lp-cta .lp-btn-o{background:#E85820;border-color:#E85820;color:#fff !important;box-shadow:none}
+.lp-cta a.lp-btn-o:hover,.lp-cta .lp-btn-o:hover{background:#F06228;border-color:#F06228;color:#fff !important}
+.lp-cta a.lp-btn-w,.lp-cta .lp-btn-w{background:#fff;color:var(--btn-text) !important;border-color:transparent;
+  box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.lp-cta a.lp-btn-w:hover,.lp-cta .lp-btn-w:hover{color:#2C2C2C !important;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+
+/* ========== FOOTER（切片9） ========== */
+.lp-foot{background:var(--foot);color:#C4BFB6;padding:2.5rem 0 0;font-size:.86rem}
+.lp-foot-grid{display:grid;grid-template-columns:1.55fr repeat(3,1fr);gap:1.75rem 1.2rem;padding-bottom:2rem}
+.lp-foot-brand{display:flex;flex-direction:column;gap:.5rem}
+.lp-foot-brand .logo{display:flex;align-items:center;gap:.5rem}
+.lp-foot-brand .logo img{width:30px;height:30px;object-fit:contain}
+.lp-foot-brand .logo b{color:#fff;font-size:1.02rem;font-weight:800;line-height:1.15}
+.lp-foot-brand .logo b small{display:block;font-size:.6rem;font-weight:600;letter-spacing:.08em;color:#A8A49C}
+.lp-foot-tag{font-size:.8rem;color:#A8A49C;line-height:1.55}
+.lp-foot h4{color:#fff;font-size:.9rem;margin:0 0 .75rem;font-weight:700}
+.lp-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.42rem}
+.lp-foot a{color:#B4AFA5}
+.lp-foot a:hover{color:#fff}
+.lp-social{display:flex;gap:.4rem;margin:.2rem 0}
+.lp-social span{display:inline-flex;align-items:center;padding:.18rem .42rem;border-radius:4px;
+  font-size:.68rem;font-weight:700;color:#fff}
+.lp-social .fb{background:#1877F2}
+.lp-social .line{background:#06C755}
+.lp-contact{font-size:.76rem;color:#969087;line-height:1.7;margin-top:.25rem}
+.lp-foot-bot{border-top:1px solid rgba(255,255,255,.1);padding:1rem 0 1.1rem;
+  text-align:center;color:#969087;font-size:.8rem}
+
+/* ========== RESPONSIVE ========== */
+@media(max-width:960px){
+  .lp-hero-grid,.lp-why{grid-template-columns:1fr;gap:1.75rem}
+  .lp-feats{grid-template-columns:repeat(2,1fr)}
+  .lp-flow{flex-wrap:wrap;gap:1.1rem .2rem;justify-content:center}
+  .lp-flow-arr{display:none}
+  .lp-flow-step{width:30%;flex:0 0 30%}
+  .lp-foot-grid{grid-template-columns:1fr 1fr}
+  .lp-nav-links{display:none;position:absolute;top:62px;left:0;right:0;background:#fff;
+    flex-direction:column;align-items:stretch;padding:1rem 1.25rem;gap:.85rem;
+    border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgba(0,0,0,.06)}
+  .lp-nav.open .lp-nav-links{display:flex}
+  .lp-nav-toggle{display:block}
+}
+@media(max-width:560px){
+  .lp-feats{grid-template-columns:1fr}
+  .lp-flow-step{width:46%;flex:0 0 46%}
+  .lp-foot-grid{grid-template-columns:1fr}
+  .lp-marquee-track img{width:240px}
+  .lp-hero{padding:1.8rem 0 2.4rem}
+  .lp-sec{padding:2.6rem 0}
+}
+@media(prefers-reduced-motion:reduce){
+  .lp-marquee-track{animation:none}
+  .lp-carousel-track{transition:none}
+}
+</style>
+
+<div class="lp">
+  <!-- 抬頭 -->
+  <header class="lp-nav" id="lp-nav">
+    <div class="lp-nav-in">
+      <a class="lp-brand" href="/" aria-label="耀極廣告首頁">
+        <img src="assets/wordmark.png?v=8efd03800e69" alt="耀極廣告 YAO JI ADS" height="38">
+      </a>
+      <nav class="lp-nav-links" aria-label="主要">
+        <a href="#features">功能介紹</a>
+        <a href="#why">關於耀極</a>
+        <a href="#cases">學習中心</a>
+        <a href="#cta">方案與聯絡</a>
+      </nav>
+      <button type="button" class="lp-nav-toggle" id="lp-nav-toggle" aria-label="開啟選單" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 切片 1 Hero -->
+  <section class="lp-hero">
+    <div class="lp-inner lp-hero-grid">
+      <div>
+        <p class="lp-kicker">AI廣告自動化系統 × 蝦皮官方API串接</p>
+        <h1>廣告不用再熬夜顧<br>AI幫你24小時自動優化</h1>
+        <p class="lp-hero-copy">耀極廣告透過蝦皮官方API即時串接，全天候監控廣告數據、自動控制預算與投產比，讓每一分廣告費都花在最有效的地方。</p>
+        <div class="lp-btns">
+          <a class="lp-btn lp-btn-o" href="#cta">預約專人諮詢</a>
+          <a class="lp-btn lp-btn-w" href="#cta">立即訂閱方案</a>
+        </div>
+      </div>
+      <div class="lp-hero-visual">
+        <div class="lp-hero-shot">
+          <img src="assets/hero-1.png?v=8efd03800e69" alt="廣告成效儀表板示意" width="1400" height="788" fetchpriority="high">
+        </div>
+        <p class="lp-hero-note">*以上為真實廣告數據</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 切片 2 四大能力 -->
+  <section class="lp-sec lp-feat-sec" id="features">
+    <span class="lp-dots" aria-hidden="true"></span>
+    <div class="lp-inner">
+      <div class="lp-head">
+        <span class="tag">AI廣告管理系統</span>
+        <h2>廣告優化不靠運氣<br>靠即時數據與自動決策</h2>
+        <p>讓系統全天候替你監控廣告表現，即時調整預算策略，降低浪費、提高獲利。</p>
+      </div>
+      <div class="lp-feats">
+        <article class="lp-feat">
+          <div class="lp-feat-ico"><img src="assets/feat-24h.png?v=8efd03800e69" alt="" width="96" height="96"></div>
+          <h3>24H廣告監控</h3>
+          <p>即時追蹤廣告花費與成效<br>避免預算異常消耗</p>
+        </article>
+        <article class="lp-feat">
+          <div class="lp-feat-ico"><img src="assets/feat-budget.png?v=8efd03800e69" alt="" width="96" height="96"></div>
+          <h3>預算自動調整</h3>
+          <p>依據成效條件<br>自動增減廣告預算</p>
+        </article>
+        <article class="lp-feat">
+          <div class="lp-feat-ico"><img src="assets/feat-roas.png?v=8efd03800e69" alt="" width="96" height="96"></div>
+          <h3>ROAS智能優化</h3>
+          <p>持續追蹤投產比<br>提升廣告獲利能力</p>
+        </article>
+        <article class="lp-feat">
+          <div class="lp-feat-ico"><img src="assets/feat-profit.png?v=8efd03800e69" alt="" width="96" height="96"></div>
+          <h3>利潤最大化</h3>
+          <p>讓有限預算<br>創造更高營收與利潤</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 切片 3 流程 -->
+  <section class="lp-sec lp-flow-sec">
+    <div class="lp-inner">
+      <div class="lp-head">
+        <h2>從監控到優化，讓AI自動完成廣告管理</h2>
+        <p>不需要每天守著後台看數據，系統會根據廣告表現自動判斷，即時執行最佳優化策略。</p>
+      </div>
+      <div class="lp-flow" aria-label="自動化流程">
+        <div class="lp-flow-step">
+          <div class="lp-flow-ico"><img src="assets/flow-monitor.png?v=8efd03800e69" alt="" width="82" height="82"></div>
+          <strong>監控</strong><span>即時擷取廣告數據</span>
+        </div>
+        <div class="lp-flow-arr" aria-hidden="true">›</div>
+        <div class="lp-flow-step">
+          <div class="lp-flow-ico"><img src="assets/flow-analyze.png?v=8efd03800e69" alt="" width="82" height="82"></div>
+          <strong>分析</strong><span>AI判斷廣告表現</span>
+        </div>
+        <div class="lp-flow-arr" aria-hidden="true">›</div>
+        <div class="lp-flow-step">
+          <div class="lp-flow-ico"><img src="assets/flow-optimize.png?v=8efd03800e69" alt="" width="82" height="82"></div>
+          <strong>優化</strong><span>自動調整預算</span>
+        </div>
+        <div class="lp-flow-arr" aria-hidden="true">›</div>
+        <div class="lp-flow-step">
+          <div class="lp-flow-ico"><img src="assets/flow-profit.png?v=8efd03800e69" alt="" width="82" height="82"></div>
+          <strong>獲利</strong><span>廣告利潤最大化</span>
+        </div>
+        <div class="lp-flow-arr" aria-hidden="true">›</div>
+        <div class="lp-flow-step">
+          <div class="lp-flow-ico"><img src="assets/flow-lift.png?v=8efd03800e69" alt="" width="82" height="82"></div>
+          <strong>提升</strong><span>提高ROAS表現</span>
+        </div>
+        <div class="lp-flow-arr" aria-hidden="true">›</div>
+        <div class="lp-flow-step">
+          <div class="lp-flow-ico"><img src="assets/flow-control.png?v=8efd03800e69" alt="" width="82" height="82"></div>
+          <strong>控制</strong><span>降低無效花費</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 切片 4 對比表 -->
+  <section class="lp-sec lp-cmp-sec">
+    <div class="lp-inner">
+      <div class="lp-head">
+        <h2>傳統人工操作 VS AI自動優化系統</h2>
+        <p>不用再花高薪聘請專人，AI系統全年無休幫你工作</p>
+      </div>
+      <div class="lp-table-wrap">
+        <table class="lp-table">
+          <colgroup>
+            <col class="c-item">
+            <col class="c-plain">
+            <col class="c-hl">
+            <col class="c-plain">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>人工管理</th>
+              <th class="hl">耀極廣告</th>
+              <th>其他廣告工具</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>廣告監控</td>
+              <td>需自行查看後台</td>
+              <td class="hl">24H即時監控</td>
+              <td>定時更新數據</td>
+            </tr>
+            <tr>
+              <td>預算管理</td>
+              <td>人工調整</td>
+              <td class="hl">自動控制預算</td>
+              <td>部分自動化</td>
+            </tr>
+            <tr>
+              <td>投產比優化</td>
+              <td>依經驗判斷</td>
+              <td class="hl">自動優化ROAS</td>
+              <td>數據參考</td>
+            </tr>
+            <tr>
+              <td>人力成本</td>
+              <td>高</td>
+              <td class="hl">低</td>
+              <td>中</td>
+            </tr>
+            <tr>
+              <td>數據串接</td>
+              <td>手動查看</td>
+              <td class="hl">蝦皮官方API串接<span class="sub">安全無虞</span></td>
+              <td>第三方串接<span class="sub">不保證安全</span></td>
+            </tr>
+            <tr>
+              <td>異常狀況</td>
+              <td>發現後處理</td>
+              <td class="hl">即時提醒</td>
+              <td>延遲通知</td>
+            </tr>
+            <tr>
+              <td>工作效率</td>
+              <td>低</td>
+              <td class="hl">高</td>
+              <td>中</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 切片 5 案例輪播 -->
+  <section class="lp-sec lp-cases" id="cases">
+    <div class="lp-inner">
+      <div class="lp-head">
+        <h2>真實客戶成效案例</h2>
+        <p>來自不同產業的蝦皮賣家，透過耀極廣告提升廣告效益與獲利能力</p>
+      </div>
+      <div class="lp-case-stage">
+        <div class="lp-carousel" data-lp-carousel data-interval="5000" aria-roledescription="carousel" aria-label="客戶成效案例">
+          <div class="lp-carousel-track">
+            <img src="assets/case-1.png?v=8efd03800e69" alt="客戶案例 1" width="1100" height="387" loading="lazy">
+            <img src="assets/case-2.png?v=8efd03800e69" alt="客戶案例 2" width="1100" height="387" loading="lazy">
+            <img src="assets/case-3.png?v=8efd03800e69" alt="客戶案例 3" width="1100" height="387" loading="lazy">
+            <img src="assets/case-4.png?v=8efd03800e69" alt="客戶案例 4" width="1100" height="387" loading="lazy">
+          </div>
+        </div>
+        <div class="lp-carousel-dots" data-lp-dots></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 切片 6 回饋跑馬 -->
+  <section class="lp-sec lp-reviews" id="reviews">
+    <div class="chevrons" aria-hidden="true">›››</div>
+    <div class="lp-inner">
+      <div class="lp-head">
+        <h2>使用者真實回饋</h2>
+        <p>來自蝦皮賣家的實際使用心得</p>
+      </div>
+    </div>
+    <div class="lp-marquee" aria-label="使用者回饋跑馬燈">
+      <div class="lp-marquee-track">
+        <img src="assets/review-1.png?v=8efd03800e69" alt="回饋 1" width="268" height="233" loading="lazy">
+        <img src="assets/review-2.png?v=8efd03800e69" alt="回饋 2" width="268" height="233" loading="lazy">
+        <img src="assets/review-3.png?v=8efd03800e69" alt="回饋 3" width="268" height="233" loading="lazy">
+        <img src="assets/review-4.png?v=8efd03800e69" alt="回饋 4" width="268" height="233" loading="lazy">
+        <img src="assets/review-5.png?v=8efd03800e69" alt="回饋 5" width="268" height="233" loading="lazy">
+        <img src="assets/review-6.png?v=8efd03800e69" alt="回饋 6" width="268" height="233" loading="lazy">
+        <img src="assets/review-7.png?v=8efd03800e69" alt="回饋 7" width="268" height="233" loading="lazy">
+        <img src="assets/review-8.png?v=8efd03800e69" alt="回饋 8" width="268" height="233" loading="lazy">
+        <img src="assets/review-1.png?v=8efd03800e69" alt="" width="268" height="233" loading="lazy" aria-hidden="true">
+        <img src="assets/review-2.png?v=8efd03800e69" alt="" width="268" height="233" loading="lazy" aria-hidden="true">
+        <img src="assets/review-3.png?v=8efd03800e69" alt="" width="268" height="233" loading="lazy" aria-hidden="true">
+        <img src="assets/review-4.png?v=8efd03800e69" alt="" width="268" height="233" loading="lazy" aria-hidden="true">
+        <img src="assets/review-5.png?v=8efd03800e69" alt="" width="268" height="233" loading="lazy" aria-hidden="true">
+        <img src="assets/review-6.png?v=8efd03800e69" alt="" width="268" height="233" loading="lazy" aria-hidden="true">
+        <img src="assets/review-7.png?v=8efd03800e69" alt="" width="268" height="233" loading="lazy" aria-hidden="true">
+        <img src="assets/review-8.png?v=8efd03800e69" alt="" width="268" height="233" loading="lazy" aria-hidden="true">
+      </div>
+    </div>
+  </section>
+
+  <!-- 切片 7 為什麼選擇 -->
+  <section class="lp-sec lp-why-sec" id="why">
+    <div class="lp-inner lp-why">
+      <div>
+        <h2>為什麼蝦皮賣家選擇耀極廣告？</h2>
+        <div class="lp-why-list">
+          <div class="lp-why-item">
+            <div class="lp-why-ico"><img src="assets/why-api.png?v=8efd03800e69" alt="" width="48" height="48"></div>
+            <div>
+              <h3>蝦皮官方API串接</h3>
+              <p>官方授權資料串接，安全穩定更有保障</p>
+            </div>
+          </div>
+          <div class="lp-why-item">
+            <div class="lp-why-ico"><img src="assets/why-24h.png?v=8efd03800e69" alt="" width="48" height="48"></div>
+            <div>
+              <h3>24小時全天候運作</h3>
+              <p>不休息、不漏看，隨時掌握廣告狀況</p>
+            </div>
+          </div>
+          <div class="lp-why-item">
+            <div class="lp-why-ico" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" width="48" height="48">
+                <circle cx="24" cy="26" r="14" stroke="#F15A24" stroke-width="2.4"/>
+                <path d="M24 18v9l6 3.5" stroke="#F15A24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M10 14l4 3M38 14l-4 3" stroke="#8B877E" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M6 26h4M38 26h4" stroke="#C8C4BC" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h3>比人工更即時</h3>
+              <p>不用聘請專人全天看數據，系統自動完成優化工作</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="lp-why-visual">
+        <img src="assets/why-visual.png?v=8efd03800e69" alt="AI智能優化示意" width="796" height="539" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <!-- 切片 8 CTA -->
+  <section class="lp-cta" id="cta">
+    <h2>讓耀極替你管理廣告｜專心把時間放在業績成長</h2>
+    <p>透過蝦皮官方API串接，全天候監控、自動優化、自動控制預算，打造真正會自己工作的廣告系統</p>
+    <div class="lp-btns">
+      <a class="lp-btn lp-btn-o" href="#cta">預約專人諮詢</a>
+      <a class="lp-btn lp-btn-w" href="#cta">立即訂閱方案</a>
+    </div>
+  </section>
+
+  <!-- 切片 9 Footer -->
+  <footer class="lp-foot">
+    <div class="lp-inner lp-foot-grid">
+      <div class="lp-foot-brand">
+        <div class="logo">
+          <img src="assets/mark.png?v=8efd03800e69" alt="" width="30" height="30">
+          <b>耀極廣告<small>YAO JI ADS</small></b>
+        </div>
+        <p class="lp-foot-tag">24H監控 × 預算控制 × ROAS優化 × 利潤最大化</p>
+        <div>
+          <div style="font-size:.76rem;color:#A8A49C;margin-bottom:.25rem">追蹤我們</div>
+          <div class="lp-social"><span class="fb">FB</span><span class="line">LINE客服</span></div>
+          <div class="lp-contact">
+            客服電話：02-7728-0539<br>
+            服務時間：10:00-18:30<br>
+            Email：service@yaojiads.com
+          </div>
+        </div>
+      </div>
+      <div>
+        <h4>功能介紹</h4>
+        <ul>
+          <li><a href="#features">AI廣告管理</a></li>
+          <li><a href="#cases">成效案例</a></li>
+          <li><a href="#reviews">使用者回饋</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>關於耀極</h4>
+        <ul><li><a href="#why">品牌介紹</a></li></ul>
+        <h4 style="margin-top:1.15rem">學習中心</h4>
+        <ul>
+          <li><a href="#cases">使用教學</a></li>
+          <li><a href="#reviews">常見問題</a></li>
+          <li><a href="#cta">廣告知識庫</a></li>
+          <li><a href="#cta">最新消息</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>方案與聯絡</h4>
+        <ul>
+          <li><a href="#cta">方案選擇</a></li>
+          <li><a href="#cta">聯絡我們</a></li>
+          <li><a href="#cta">立即登入</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="lp-foot-bot">耀極廣告 YAO JI ADS</div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var nav = document.getElementById('lp-nav');
+  var toggle = document.getElementById('lp-nav-toggle');
+  if (toggle && nav) {
+    toggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    nav.querySelectorAll('.lp-nav-links a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        nav.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+  function initCarousel(root) {
+    var track = root.querySelector('.lp-carousel-track');
+    if (!track) return;
+    var slides = Array.prototype.slice.call(track.children);
+    if (slides.length < 2) return;
+    var i = 0;
+    var dotsHost = root.parentElement && root.parentElement.querySelector('[data-lp-dots]');
+    var dots = [];
+    if (dotsHost) {
+      dotsHost.innerHTML = '';
+      slides.forEach(function (_, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', '第 ' + (idx + 1) + ' 張');
+        b.addEventListener('click', function () { go(idx); restart(); });
+        dotsHost.appendChild(b);
+        dots.push(b);
+      });
+    }
+    function paint() {
+      track.style.transform = 'translateX(-' + (i * 100) + '%)';
+      dots.forEach(function (d, idx) { d.classList.toggle('on', idx === i); });
+    }
+    function go(n) { i = (n + slides.length) % slides.length; paint(); }
+    function next() { go(i + 1); }
+    var ms = parseInt(root.getAttribute('data-interval') || '4500', 10);
+    var timer = null;
+    function restart() {
+      if (timer) clearInterval(timer);
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      timer = setInterval(next, ms);
+    }
+    root.addEventListener('mouseenter', function () { if (timer) clearInterval(timer); });
+    root.addEventListener('mouseleave', restart);
+    paint();
+    restart();
+  }
+  document.querySelectorAll('[data-lp-carousel]').forEach(initCarousel);
+})();
+</script>
+
+</body>
+</html>
